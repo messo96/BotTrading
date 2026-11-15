@@ -1,9 +1,36 @@
 import sys
+import os
 import time
 import logging
-from telegram.error import TimedOut, NetworkError
-from src.config import TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, MORNING_BRIEFING_TIME, AFTERNOON_BRIEFING_TIME, TIMEZONE
-from src.bot import create_bot_application
+from pathlib import Path
+
+# Se avviato con il python di sistema e l'ambiente virtuale (.venv) esiste,
+# riesegue automaticamente lo script usando l'interprete di .venv
+_venv_dir = Path(__file__).resolve().parent / ".venv"
+_venv_python = _venv_dir / "bin" / "python"
+if _venv_python.exists() and Path(sys.prefix).resolve() != _venv_dir.resolve():
+    try:
+        os.execv(str(_venv_python), [str(_venv_python)] + sys.argv)
+    except Exception:
+        pass
+
+# Controllo dipendenze con messaggio guidato chiaro
+try:
+    from telegram.error import TimedOut, NetworkError
+    from src.config import TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, MORNING_BRIEFING_TIME, AFTERNOON_BRIEFING_TIME, TIMEZONE
+    from src.bot import create_bot_application
+except ModuleNotFoundError as e:
+    print("\n" + "=" * 65)
+    print(f"❌ ERRORE: Dipendenze non trovate ({e})")
+    print("=" * 65)
+    print("Le librerie necessarie (come python-telegram-bot) non sono installate")
+    print("oppure stai usando il Python di sistema invece di quello del virtualenv.\n")
+    print("👉 Sul tuo Raspberry Pi esegui semplicemente:")
+    print("   ./setup.sh")
+    print("\nOppure usa lo script di avvio automatico:")
+    print("   ./start.sh\n")
+    print("=" * 65 + "\n")
+    sys.exit(1)
 
 logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
