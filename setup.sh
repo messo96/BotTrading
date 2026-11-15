@@ -36,19 +36,44 @@ if [ ! -f ".env" ]; then
     fi
 fi
 
+# Verifica se l'ambiente virtuale esiste ed è integro con pip
+if [ -d ".venv" ]; then
+    if ! .venv/bin/python -m pip --version > /dev/null 2>&1; then
+        echo "⚠️ L'ambiente virtuale esistente non ha pip installato."
+        echo "🔧 Tento il ripristino con ensurepip..."
+        .venv/bin/python -m ensurepip --upgrade 2>/dev/null || true
+    fi
+    # Se pip è ancora assente, ricrea il venv da zero
+    if ! .venv/bin/python -m pip --version > /dev/null 2>&1; then
+        echo "♻️ Ricreo l'ambiente virtuale (.venv) da zero..."
+        rm -rf .venv
+    fi
+fi
+
 # Creazione ambiente virtuale se non presente
 if [ ! -d ".venv" ]; then
     echo "📦 Creazione ambiente virtuale (.venv)..."
-    python3 -m venv .venv
+    python3 -m venv .venv || python3 -m venv --without-pip .venv
     echo "✅ Ambiente virtuale creato."
-else
-    echo "ℹ️ Ambiente virtuale (.venv) già esistente."
+fi
+
+# Se pip è ancora assente (comune su Raspberry Pi OS / Debian prima di installare python3-pip)
+if ! .venv/bin/python -m pip --version > /dev/null 2>&1; then
+    echo "🔧 Installazione di pip nell'ambiente virtuale..."
+    .venv/bin/python -m ensurepip --upgrade 2>/dev/null || {
+        echo "⬇️ Download di get-pip.py per installare pip nel virtualenv..."
+        .venv/bin/python -c "import urllib.request; exec(urllib.request.urlopen('https://bootstrap.pypa.io/get-pip.py').read())" || {
+            echo "❌ Impossibile installare pip automaticamente."
+            echo "   Esegui prima: sudo apt update && sudo apt install -y python3-venv python3-pip"
+            exit 1
+        }
+    }
 fi
 
 # Upgrade pip e installazione dipendenze
 echo "⬇️ Installazione / aggiornamento dipendenze da requirements.txt..."
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 
 echo "============================================================"
 echo "✅ Setup completato con successo!"
