@@ -31,24 +31,40 @@ Un assistente algoritmico consultivo per **Telegram** progettato per affiancarti
 
 ---
 
-## 🚀 Guida Rapida all'Avvio
+## 🚀 Guida Rapida all'Avvio (Raspberry Pi / Linux / Mac)
 
-### 1. Configurazione `.env`
-Assicurati di avere il file `.env` compilato con il tuo token e Chat ID:
+### 1. Installazione Prerequisiti di Sistema (solo per Raspberry Pi / Ubuntu / Debian)
+Se sei su Raspberry Pi o un server Linux Debian/Ubuntu, assicurati di avere `python3-venv` e `python3-pip`:
+```bash
+sudo apt update && sudo apt install -y python3 python3-venv python3-pip
+```
+
+### 2. Setup Automatico Dipendenze
+Esegui lo script di configurazione per creare l'ambiente virtuale (`.venv`) e installare tutte le librerie:
+```bash
+./setup.sh
+```
+*(Lo script crea automaticamente anche il file `.env` partendo da `.env.example` se non esiste).*
+
+### 3. Configurazione `.env`
+Apri il file `.env` e inserisci il token fornito da `@BotFather` e i tuoi Chat ID:
 ```env
 TELEGRAM_BOT_TOKEN=il_tuo_token_qui
-TELEGRAM_CHAT_ID=il_tuo_chat_id_qui
+TELEGRAM_CHAT_ID=il_tuo_chat_id_personale
+TELEGRAM_GROUP_ID=-1004376834480
+PORTFOLIO_UPDATE_INTERVAL_HOURS=2
 TIMEZONE=Europe/Rome
 MORNING_BRIEFING_TIME=08:30
 AFTERNOON_BRIEFING_TIME=15:00
 ```
 
-### 2. Gestione del Bot con gli Script
+### 4. Gestione del Bot con gli Script
 
 - **Avvio in Background (Consigliato):**
   ```bash
   ./start.sh
   ```
+  *(Se l'ambiente virtuale non è ancora presente, `./start.sh` eseguirà automaticamente `./setup.sh`).*
 - **Controllo dello Stato:**
   ```bash
   ./status.sh

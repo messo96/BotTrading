@@ -16,8 +16,19 @@ if [ -f "$PID_FILE" ]; then
 fi
 
 if [ ! -d ".venv" ]; then
-    echo "❌ Ambiente virtuale non trovato! Esegui prima setup dipendenze."
-    exit 1
+    echo "⚠️ Ambiente virtuale (.venv) non trovato."
+    if [ -f "$DIR/setup.sh" ]; then
+        echo "🔧 Avvio configurazione automatica con setup.sh..."
+        chmod +x "$DIR/setup.sh"
+        "$DIR/setup.sh"
+        if [ $? -ne 0 ]; then
+            echo "❌ Setup non completato. Risolvi gli errori sopra prima di avviare il bot."
+            exit 1
+        fi
+    else
+        echo "❌ Ambiente virtuale non trovato! Esegui prima: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+        exit 1
+    fi
 fi
 
 echo "🚀 Avvio di BotTrading in background..."
